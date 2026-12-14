@@ -107,6 +107,9 @@ input[type=text]:focus, textarea:focus { border-color: var(--綠); outline: none
 .抽籤卡 { text-align: center; }
 .按鈕列.置中 { justify-content: center; }
 .按鈕列.無上距 { margin-top: 0; }
+.暫停鈕:disabled { opacity: .45; cursor: default; }
+.次要鈕.暫停鈕.作用中:hover { background: var(--綠深); }
+.課文朗讀列 { position: sticky; bottom: 0; z-index: 5; background: #fff; padding: 10px 0; }
 
 /* 抽籤結果：左邊大照片、右邊大姓名 */
 .抽籤結果 {

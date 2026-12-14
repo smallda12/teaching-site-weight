@@ -33,11 +33,42 @@ window.語音 = (function () {
     try {
       speechSynthesis.cancel();
     } catch (e) {}
+    更新暫停鈕();
     if (目前收) {
       const 收 = 目前收;
       目前收 = null;
       收("中斷");
     }
+  }
+
+  /* ---------- 暫停／繼續（2026-12-14 老師指定：講解到一半先停，講完再接著播） ----------
+     畫面上 class="暫停鈕" 的按鈕共用這一套；沒有語音在播時按鈕是灰的。 */
+  function 更新暫停鈕() {
+    const 停著 = !!目前音檔 && 目前音檔.paused && 目前音檔.currentTime > 0;
+    const 路徑 = (u) => new URL(u, location.href).pathname;
+    document.querySelectorAll(".暫停鈕").forEach((b) => {
+      /* 收尾清單每張卡各一顆（data-音頁），只有正在唸的那一張能按 */
+      const 頁號 = b.dataset.音頁;
+      const 是我 = !!目前音檔 && (!頁號 || 路徑(目前音檔.src) === 路徑(window.頁音(+頁號)));
+      b.disabled = !是我;
+      b.textContent = 是我 && 停著 ? "▶ 繼續播放" : "⏸ 暫停";
+      b.classList.toggle("作用中", 是我 && 停著);
+    });
+  }
+  function 暫停切換() {
+    const a = 目前音檔;
+    if (!a) return;
+    if (a.paused) a.play().catch(() => {});
+    else a.pause();
+  }
+  document.addEventListener("click", (e) => {
+    if (e.target.closest(".暫停鈕")) 暫停切換();
+  });
+  /* 換頁時關著自動朗讀：上一頁暫停住的語音要丟掉，免得在新的一頁接著播 */
+  function 換頁不播() {
+    if (目前音檔 && 目前音檔.paused) 停止();
+    更新暫停鈕();
+    return Promise.resolve("略過");
   }
 
   /* 播放預產 MP3。
@@ -51,16 +82,24 @@ window.語音 = (function () {
       const a = new Audio(網址);
       目前音檔 = a;
       let 已結束 = false;
+      let 計時 = null;
       const 收 = (v) => {
         if (已結束) return;
         已結束 = true;
         clearTimeout(計時);
         if (目前音檔 === a) 目前音檔 = null;
         if (目前收 === 收) 目前收 = null;
+        更新暫停鈕();
         resolve(v);
       };
       目前收 = 收;
-      const 計時 = setTimeout(() => 收("逾時"), 逾時);
+      /* 正在播、或老師按了暫停，就繼續等，不算逾時 */
+      const 到時 = () => {
+        if (目前音檔 === a && a.currentTime > 0 && !a.ended) 計時 = setTimeout(到時, 逾時);
+        else 收("逾時");
+      };
+      計時 = setTimeout(到時, 逾時);
+      a.onplay = a.onpause = 更新暫停鈕;
       a.onended = () => 收("結束");
       a.onerror = () => 收("錯誤");
       a.play().catch(() => 收("錯誤"));
@@ -87,9 +126,9 @@ window.語音 = (function () {
   const 取自動朗讀 = () => 自動朗讀;
 
   /* 自動播放版本：開關關閉時直接回傳「略過」，呼叫端不會卡住 */
-  const 自動頁 = (n, o) => (自動朗讀 ? 頁(n, o) : Promise.resolve("略過"));
+  const 自動頁 = (n, o) => (自動朗讀 ? 頁(n, o) : 換頁不播());
   const 自動提示 = (k, o) => (自動朗讀 ? 提示(k, o) : Promise.resolve("略過"));
-  const 自動說話 = (src, o) => (自動朗讀 ? 說話(src, o) : Promise.resolve("略過"));
+  const 自動說話 = (src, o) => (自動朗讀 ? 說話(src, o) : 換頁不播());
 
   /* 學習圖卡：先唸「詞」，停頓一下，再唸說明句。
      中途若使用者點了別張卡（觸發停止），序號會變，後半段就不會再播出來。 */

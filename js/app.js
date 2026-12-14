@@ -405,6 +405,7 @@
         <p class="口播稿">${p.稿}</p>
         <div class="按鈕列 置中">
           <button class="次要鈕" id="鈕再唸">🔊 再唸一次</button>
+          <button class="次要鈕 暫停鈕" type="button" disabled>⏸ 暫停</button>
           ${短片們(目前重點).length ? `<button class="次要鈕" id="鈕看短片">🎬 看教學短片</button>` : ""}
           ${步驟 > 0 ? `<button class="次要鈕" id="鈕上頁">← 上一頁</button>` : ""}
           <button class="主要鈕" id="鈕下步">${步驟 < 目前重點.教學頁.length - 1 ? "下一頁 →" : "開始練習 ✏️"}</button>
@@ -495,7 +496,7 @@
         <div class="選項列">
           ${本題順序.顯示選項.map((o, i) => `<button class="選項鈕" data-i="${i}">${o}</button>`).join("")}
         </div>
-        <div class="按鈕列 置中"><button class="次要鈕" id="鈕再唸">🔊 再唸一次</button></div>`;
+        <div class="按鈕列 置中"><button class="次要鈕" id="鈕再唸">🔊 再唸一次</button><button class="次要鈕 暫停鈕" type="button" disabled>⏸ 暫停</button></div>`;
       $("#鈕回重點").onclick = 離開;
       $("#鈕再唸").onclick = 唸題;
       $$("#重點內容 .選項鈕").forEach((b) => (b.onclick = () => 作答(+b.dataset.i, b)));
@@ -515,6 +516,7 @@
         <p class="解說">${q.解說}</p>
         <div class="按鈕列 置中">
           <button class="次要鈕" id="鈕解說唸">🔊 再唸一次</button>
+          <button class="次要鈕 暫停鈕" type="button" disabled>⏸ 暫停</button>
           <button class="主要鈕" id="鈕續">${末題 ? "完成這個重點 🎉" : "下一題 →"}</button>
         </div>`;
       $("#鈕回重點").onclick = 離開;
@@ -576,9 +578,12 @@
         <div class="收尾卡">
           <img src="${頁圖(p.頁)}" alt="">
           <p>${p.稿}</p>
-          <button class="次要鈕" data-頁="${p.頁}">🔊 唸給我聽</button>
+          <div class="按鈕列 置中">
+            <button class="次要鈕" data-頁="${p.頁}">🔊 唸給我聽</button>
+            <button class="次要鈕 暫停鈕" type="button" data-音頁="${p.頁}" disabled>⏸ 暫停</button>
+          </div>
         </div>`).join("");
-      $$("#收尾內容 button").forEach((b) => (b.onclick = () => 語音.頁(+b.dataset.頁)));
+      $$("#收尾內容 button[data-頁]").forEach((b) => (b.onclick = () => 語音.頁(+b.dataset.頁)));
     }
 
     function 初始化() {
@@ -639,6 +644,7 @@
           <p class="口播稿">${p.稿}</p>
           <div class="按鈕列 置中">
             <button class="次要鈕" id="鈕開場唸">🔊 再唸一次</button>
+            <button class="次要鈕 暫停鈕" type="button" disabled>⏸ 暫停</button>
             ${i > 0 ? `<button class="次要鈕" id="鈕開場上">← 上一頁</button>` : ""}
             ${i < UNIT.開場.length - 1
               ? `<button class="主要鈕" id="鈕開場下">下一頁 →</button>`
@@ -692,7 +698,7 @@
         <div class="選項列">
           ${q.顯示選項.map((o, i) => `<button class="選項鈕" data-i="${i}">${o}</button>`).join("")}
         </div>
-        <div class="按鈕列"><button class="次要鈕" id="鈕唸題">🔊 再唸一次</button></div>`;
+        <div class="按鈕列"><button class="次要鈕" id="鈕唸題">🔊 再唸一次</button><button class="次要鈕 暫停鈕" type="button" disabled>⏸ 暫停</button></div>`;
       /* 選項順序固定，語音與畫面一定一致 */
       const 唸題 = () => 語音.說話(題音(q.題頁));
       $("#鈕唸題").onclick = 唸題;
